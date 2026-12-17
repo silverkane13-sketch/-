@@ -1,0 +1,18 @@
+name: build
+on: workflow_dispatch
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get install -y openjdk-17-jdk autoconf libtool pkg-config \
+               zlib1g-dev libncurses5-dev libffi-dev libssl-dev cmake
+      - run: pip install buildozer cython
+      - run: |
+          $ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang \
+            -shared -fPIC -O2 -o libs/arm64-v8a/librbxgen.so c/*.c
+      - run: buildozer -v android debug
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: bin/*.apk }
